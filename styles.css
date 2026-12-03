@@ -1,0 +1,156 @@
+.bec-root {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.bec-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.bec-title {
+	margin: 0;
+}
+
+.bec-subtitle {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.bec-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.bec-banner {
+	padding: 8px 12px;
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.bec-kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+	gap: 8px;
+}
+
+.bec-kpi-card {
+	padding: 10px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+}
+
+.bec-kpi-label {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.bec-kpi-value {
+	font-size: var(--font-ui-medium);
+	font-weight: 600;
+	margin-top: 4px;
+}
+
+.bec-lane-strip {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.bec-lane-chip {
+	display: inline-flex;
+	gap: 6px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: var(--background-secondary);
+	font-size: var(--font-ui-smaller);
+}
+
+.bec-lane-count {
+	font-weight: 600;
+}
+
+.bec-item-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.bec-item-card {
+	padding: 10px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+}
+
+.bec-card-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+
+.bec-card-meta {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	margin-top: 4px;
+}
+
+.bec-badge {
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: var(--font-ui-smaller);
+	font-weight: 600;
+}
+
+.bec-badge-published {
+	background: var(--color-green);
+	color: var(--text-on-accent);
+}
+
+.bec-badge-scheduled {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.bec-badge-review {
+	background: var(--color-orange);
+	color: var(--text-on-accent);
+}
+
+.bec-badge-overdue {
+	background: var(--color-red);
+	color: var(--text-on-accent);
+}
+
+.bec-badge-draft,
+.bec-badge-idea {
+	background: var(--background-secondary-alt);
+	color: var(--text-normal);
+}
+
+.bec-channel-section {
+	margin-top: 8px;
+}
+
+.bec-channel-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 6px 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+	font-size: var(--font-ui-small);
+}
+
+.bec-empty {
+	padding: 16px;
+	color: var(--text-muted);
+	text-align: center;
+}

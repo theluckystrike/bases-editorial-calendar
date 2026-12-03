@@ -1,0 +1,22 @@
+{
+	"id": "bases-editorial-calendar",
+	"name": "Bases Editorial Calendar",
+	"version": "1.0.0",
+	"changes": [
+		"Initial release of Bases Editorial Calendar with Obsidian Bases .base scoping and status and channel lanes."
+	],
+	"tip": "Run Open editorial calendar from the command palette to review status lanes, channel rollups, and word-count progress.",
+	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Editorial Calendar is part of the NoteMods collection of focused local-first tools. Thank you for trying it in your vault.",
+	"related": [
+		{
+			"id": "bases-client-portal",
+			"name": "Bases Client Portal",
+			"blurb": "Track client deliverables and milestones over Bases files with approval status badges and turnaround metrics."
+		},
+		{
+			"id": "bases-team-standup",
+			"name": "Bases Team Standup",
+			"blurb": "Track async daily standups and blockers over Bases files with Yesterday, Today, and Blocker templates."
+		}
+	]
+}
