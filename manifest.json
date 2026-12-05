@@ -1,7 +1,7 @@
 {
   "id": "bases-editorial-calendar",
   "name": "Bases Editorial Calendar",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minAppVersion": "1.13.4",
   "description": "Multi-channel publishing and content calendar over Bases files with status lanes, word-count targets, and Pro schedule CSV and ICS export.",
   "author": "Michael Lip",

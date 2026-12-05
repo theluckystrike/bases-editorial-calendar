@@ -97,6 +97,22 @@ export interface BuildEditorialOptions {
 }
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_DATE_PREFIX_RE = /^(\d{4}-\d{2}-\d{2})(?:[T\s].*)?$/;
+
+export function normalizePublishDate(raw: unknown): string {
+	if (raw instanceof Date) {
+		return Number.isNaN(raw.getTime()) ? '' : raw.toISOString().slice(0, 10);
+	}
+	if (typeof raw !== 'string') return '';
+	const match = ISO_DATE_PREFIX_RE.exec(raw.trim());
+	if (!match?.[1]) return '';
+	const datePart = match[1];
+	const parsed = new Date(`${datePart}T00:00:00Z`);
+	if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== datePart) {
+		return '';
+	}
+	return datePart;
+}
 
 export function parseBaseEditorialConfig(baseYaml: string): BaseEditorialConfig {
 	const cfg: BaseEditorialConfig = {
@@ -198,10 +214,11 @@ function isEditorialNote(note: EditorialSourceNote, scopeFolder: string, scopeTa
 	if (!hasEditorialProps && !scopeFolder && !scopeTag) return false;
 
 	if (scopeFolder) {
-		const folder = (note.folder ?? '').toLowerCase();
-		const pathLower = note.path.toLowerCase();
+		const folder = (note.folder ?? '').toLowerCase().replace(/^\/+|\/+$/g, '');
+		const pathLower = note.path.toLowerCase().replace(/^\/+/, '');
 		const target = scopeFolder.toLowerCase().replace(/^\/+|\/+$/g, '');
-		if (!folder.startsWith(target) && !pathLower.startsWith(`${target}/`)) {
+		const inFolder = folder === target || folder.startsWith(`${target}/`) || pathLower.startsWith(`${target}/`);
+		if (!inFolder) {
 			return false;
 		}
 	}
@@ -330,9 +347,7 @@ export function buildEditorialCalendarReport(options: BuildEditorialOptions): Ed
 		if (statusFilter && status !== normalizeEditorialStatus(statusFilter)) continue;
 
 		const rawDate = p.publish_date ?? p.publishDate ?? p.due_date ?? '';
-		const publishDate = typeof rawDate === 'string' && ISO_DATE_RE.test(rawDate.trim())
-			? rawDate.trim()
-			: '';
+		const publishDate = normalizePublishDate(rawDate);
 		const author = typeof p.author === 'string' ? p.author.trim() : '';
 
 		const propWords = Number(p.word_count ?? p.wordCount);

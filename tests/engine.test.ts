@@ -9,6 +9,7 @@ import {
 	FREE_MAX_ITEMS,
 	normalizeChannel,
 	normalizeEditorialStatus,
+	normalizePublishDate,
 	parseBaseEditorialConfig,
 	type EditorialSourceNote,
 } from '../src/engine';
@@ -240,5 +241,23 @@ views:
 		});
 		expect(buildScheduleCsv(report.items)).toContain('Backlog Idea');
 		expect(buildCalendarIcs(report.items, '2026-12-03')).not.toContain('BEGIN:VEVENT');
+	});
+
+	it('normalizes Date objects and ISO timestamps for publish_date and enforces exact folder boundaries', () => {
+		expect(normalizePublishDate(new Date('2026-12-20T14:30:00Z'))).toBe('2026-12-20');
+		expect(normalizePublishDate('2026-12-21T09:00:00Z')).toBe('2026-12-21');
+		expect(normalizePublishDate('2026-02-30')).toBe('');
+
+		const report = buildEditorialCalendarReport({
+			notes: [
+				makeNote('Inside Scope', { status: 'scheduled', publish_date: '2026-12-20T08:00:00Z' }, '', 'Content/Blog', ['editorial']),
+				makeNote('Sibling Prefix', { status: 'scheduled', publish_date: '2026-12-20' }, '', 'Content-Archive', ['editorial']),
+			],
+			scopeFolder: 'Content',
+			referenceDate: '2026-12-03',
+		});
+		expect(report.itemCount).toBe(1);
+		expect(report.items[0]?.title).toBe('Inside Scope');
+		expect(report.items[0]?.publishDate).toBe('2026-12-20');
 	});
 });
