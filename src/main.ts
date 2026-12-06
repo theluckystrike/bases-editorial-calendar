@@ -134,9 +134,10 @@ export default class BasesEditorialCalendarPlugin extends Plugin {
 	}
 
 	async collectEditorialNotes(): Promise<EditorialSourceNote[]> {
-		const files = this.app.vault.getMarkdownFiles();
+		const files = this.app.vault.getMarkdownFiles() ?? [];
 		const notes: EditorialSourceNote[] = [];
 		for (const file of files) {
+			if (!file) { continue; }
 			const cache = this.app.metadataCache.getFileCache(file);
 			const fm = (cache?.frontmatter ?? {}) as Record<string, unknown>;
 			const fmTags = Array.isArray(fm.tags)
@@ -145,7 +146,12 @@ export default class BasesEditorialCalendarPlugin extends Plugin {
 					? [fm.tags.replace(/^#/, '')]
 					: [];
 			const inlineTags = (cache?.tags ?? []).map((t) => t.tag.replace(/^#/, ''));
-			const body = await this.app.vault.cachedRead(file);
+			let body = '';
+			try {
+				body = (await this.app.vault.cachedRead(file)) ?? '';
+			} catch {
+				continue;
+			}
 			const folder = file.path.includes('/')
 				? file.path.slice(0, file.path.lastIndexOf('/'))
 				: '';
@@ -178,8 +184,16 @@ export default class BasesEditorialCalendarPlugin extends Plugin {
 
 	async copyCurrentCalendarMarkdown(): Promise<void> {
 		const report = await this.evaluateCurrentVault();
-		await navigator.clipboard.writeText(report.summaryMarkdown);
-		new Notice(`Copied editorial calendar summary for ${report.itemCount} items.`);
+		try {
+			if (!navigator.clipboard?.writeText) {
+				new Notice('Clipboard access is unavailable in this environment.');
+				return;
+			}
+			await navigator.clipboard.writeText(report.summaryMarkdown);
+			new Notice(`Copied editorial calendar summary for ${report.itemCount} items.`);
+		} catch {
+			new Notice('Could not copy editorial calendar summary to clipboard.');
+		}
 	}
 
 	async exportScheduleToVault(): Promise<void> {

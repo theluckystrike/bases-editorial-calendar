@@ -6,6 +6,8 @@ import { buildEditorialCalendarReport } from '../src/engine';
 import { renderEditorialCalendar } from '../src/modal';
 import { normalizeSettings } from '../src/settings';
 import { MONTHLY_SPONSOR_URL, ONE_TIME_SPONSOR_URL, PRO_UI, SPONSORS } from '../src/pro';
+import { PRO_MONTHLY_CHECKOUT_URL, PRO_SPONSOR_CHECKOUT_URL, PRO_VALUE_HEADLINE } from '../src/license/pro-value-card';
+import { TIER2_CUTOFF_MS } from '../src/license/github';
 import { whatProFeatures } from '../src/what-pro';
 
 const MANIFEST: PluginManifest = {
@@ -22,9 +24,14 @@ describe('BasesEditorialCalendarPlugin', () => {
 	it('aligns Pro thresholds and native tier URLs from Day 1', () => {
 		expect(SPONSORS.minMonthlyUsd).toBe(9);
 		expect(SPONSORS.oneTimeUsd).toBe(29);
-		expect(PRO_UI.priceText).toBe('$29 once or $9 a month');
-		expect(ONE_TIME_SPONSOR_URL).toContain('tier_id=690565');
-		expect(MONTHLY_SPONSOR_URL).toContain('tier_id=690564');
+		expect(PRO_UI.priceText).toContain('$29');
+		expect(PRO_UI.priceText).toContain('$9/mo');
+		expect(ONE_TIME_SPONSOR_URL).toContain('tier_id=690565&frequency=one-time');
+		expect(MONTHLY_SPONSOR_URL).toContain('tier_id=690564&frequency=recurring');
+		expect(PRO_SPONSOR_CHECKOUT_URL).toContain('tier_id=690565&frequency=one-time');
+		expect(PRO_MONTHLY_CHECKOUT_URL).toContain('tier_id=690564&frequency=recurring');
+		expect(PRO_VALUE_HEADLINE).toContain('278+');
+		expect(Number.isFinite(TIER2_CUTOFF_MS)).toBe(true);
 	});
 
 	it('normalizes editorial settings safely', () => {
@@ -80,11 +87,33 @@ describe('BasesEditorialCalendarPlugin', () => {
 		expect(host.querySelectorAll('.bec-channel-row').length).toBe(1);
 	});
 
-	it('renders empty state cleanly when no editorial notes match', () => {
+	it('renders empty state cleanly with ARIA live status when no editorial notes match', () => {
 		const report = buildEditorialCalendarReport({ notes: [], referenceDate: '2026-12-03' });
 		const host = document.createElement('div');
 		renderEditorialCalendar(host, report);
-		expect(host.querySelector('.bec-empty')).not.toBeNull();
+		const empty = host.querySelector('.bec-empty');
+		expect(empty).not.toBeNull();
+		expect(empty?.getAttribute('role')).toBe('status');
+		expect(empty?.getAttribute('aria-live')).toBe('polite');
+		expect(host.querySelector('.bec-root')?.getAttribute('role')).toBe('region');
+	});
+
+	it('skips unreadable files defensively in collectEditorialNotes', async () => {
+		const app = new App();
+		const plugin = new BasesEditorialCalendarPlugin(app, MANIFEST);
+		const goodFile = { path: 'Content/Good.md', basename: 'Good' };
+		const badFile = { path: 'Content/Bad.md', basename: 'Bad' };
+		vi.spyOn(app.vault, 'getMarkdownFiles').mockReturnValue([badFile as never, goodFile as never]);
+		vi.spyOn(app.metadataCache, 'getFileCache').mockReturnValue(null);
+		vi.spyOn(app.vault, 'cachedRead').mockImplementation(async (f) => {
+			if ((f as { path: string }).path === 'Content/Bad.md') {
+				throw new Error('EACCES');
+			}
+			return 'Editorial body text';
+		});
+		const notes = await plugin.collectEditorialNotes();
+		expect(notes).toHaveLength(1);
+		expect(notes[0]?.title).toBe('Good');
 	});
 
 	it('renders What Pro adds demo panels without throwing', () => {

@@ -8,9 +8,9 @@ export const UPGRADE_COMMAND_ID = 'upgrade-to-pro';
 export const UPGRADE_COMMAND_NAME = `Upgrade to ${PRO_LABEL}`;
 
 export const ONE_TIME_SPONSOR_URL =
-	'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565';
+	'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time';
 export const MONTHLY_SPONSOR_URL =
-	'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564';
+	'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring';
 
 export const SPONSORS: SponsorsConfig = {
 	clientId: 'Ov23lic5UPGPZqhBlBGg',
@@ -24,7 +24,7 @@ export const SPONSORS: SponsorsConfig = {
 export const PRO_UI = {
 	proSummary:
 		'Pro raises tracking to 50 publishing channels and 2,000 content items, and writes RFC-4180 editorial schedule CSV and RFC-5545 iCalendar ICS files into your vault.',
-	priceText: '$29 once or $9 a month',
+	priceText: '$29 once (lifetime) or $9/mo (cancel anytime)',
 };
 
 export const CHANNEL_SCALE_PRO_LEAD = `Tracking more than 3 channels or 25 content items requires ${PRO_LABEL}.`;
